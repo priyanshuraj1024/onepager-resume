@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><base href="/"><style id=c></style><div id=o></div>
+<script type="module">
+import * as M from '/src/model.ts'; import * as D from '/src/design.ts'; import * as R from '/src/render.ts'; import * as P1 from '/src/pdf.ts'; import * as L from '/src/measure.ts'; import * as X from '/src/exporters.ts'; import * as I from '/src/importers.ts'; import * as A from '/src/analyze.ts'; import * as F from '/src/fit.ts'; const P = { ...P1, ...L }
+document.getElementById('c').textContent = R.DOC_CSS + 'body{margin:0;background:#fff}'
+window.app = { M, D, R, P, X, I, A, F }
+window.ready = 1
+</script>
