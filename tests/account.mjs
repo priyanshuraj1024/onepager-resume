@@ -16,6 +16,7 @@ const name = async (p, v) => { await p.getByLabel('Full name').fill(v); await p.
 const bearer = p => p.evaluate(() => JSON.parse(localStorage.getItem('onepager.auth'))?.access_token)
 const rest = async (path, tok, o = {}) => { const r = await fetch(U + 'rest/v1/' + path, { ...o, headers: { apikey: key, authorization: 'Bearer ' + (tok ?? key), 'content-type': 'application/json', ...o.headers } }); return { s: r.status, d: await r.json().catch(() => null) } }
 try {
+  const x = await device(); await x.goto('about:blank'); await x.goto(U + '#error=access_denied&error_code=otp_expired'); await x.waitForSelector('text=That email link has expired'); ok(await x.evaluate(() => !location.hash), 'an expired email link explains itself')
   const p = await device(); await p.click('text=Try it with an example'); await p.waitForSelector('.sheet'); await home(p)
   await form(p, A, pw, true); await p.waitForSelector('text=Account created'); await push(p); ok((await rest('docs?select=id', await bearer(p))).d.some(d => d.id.startsWith('r-')), 'signing up saves the resume already in the browser')
   await open(p); await p.click('[aria-label=More]'); await p.click('.pop >> text=Duplicate this resume'); await p.waitForTimeout(300); await name(p, 'Second One'); await push(p)

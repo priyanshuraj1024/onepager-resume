@@ -169,6 +169,10 @@ async function start() {
   }
   const cfg = await fetch('config.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
   if (!/^https?:\/\//.test(cfg?.supabaseUrl ?? '') || !cfg?.supabaseKey) { set({ mode: 'none' }); return }
+  if (/^#(error|error_code)=/.test(location.hash)) { // an email link that is too old or was already used
+    history.replaceState(null, '', here()); dispatchEvent(new Event('hashchange'))
+    useStore.getState().say('That email link has expired or was already used. Try signing in, or ask for a new link.')
+  }
   const { createClient } = await import('@supabase/supabase-js')
   sb = createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'onepager.auth' } })
   set({ via: 'supabase' })
