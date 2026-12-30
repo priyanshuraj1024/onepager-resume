@@ -1,0 +1,9 @@
+name: Runner probe
+on: { push: { branches: [runner-probe] } }
+permissions: {}
+jobs:
+  p:
+    strategy: { fail-fast: false, matrix: { os: [ubuntu-latest, ubuntu-22.04, ubuntu-24.04, ubuntu-slim] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 2
+    steps: [{ run: node -v }]
