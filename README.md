@@ -21,7 +21,7 @@ Without this step everything works, but resumes stay in one browser.
 3. Under **Authentication > URL Configuration**, set the Site URL to the address of your site.
 4. Put the Project URL and the **publishable** (or `anon`) key into `public/config.json` and push. That key is meant to be public; row-level security keeps each person's resumes private. Never put the `service_role` or secret key there.
 
-Supabase's built-in email sends only a few messages an hour. For a site used by many people, connect your own SMTP server, or turn off **Confirm email**.
+Supabase's built-in email only delivers to members of your Supabase team, two messages an hour. So that other people can sign up, turn off **Confirm email** (Authentication > Sign In / Providers > Email), or connect your own SMTP server, which password resets also need.
 
 ## Tests
 | Command | Checks |

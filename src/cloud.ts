@@ -125,7 +125,7 @@ export function supabaseBackend(c: SupabaseClient): Backend {
     async put(d) { const { error } = await c.from('docs').upsert({ id: d.id, updated: d.updated, data: d.data }, { onConflict: 'user_id,id' }); if (error) throw error },
   }
 }
-const nice = (m: string) => /invalid login/i.test(m) ? 'That email and password do not match.' : /not confirmed/i.test(m) ? 'Open the link we emailed you first, then sign in.' : /already registered/i.test(m) ? 'There is already an account with that email. Sign in instead.' : /rate limit/i.test(m) ? 'Too many emails were sent just now. Wait an hour, then try again.' : /fetch/i.test(m) ? 'Could not reach the account server. Check your connection.' : m
+const nice = (m: string) => /invalid login/i.test(m) ? 'That email and password do not match.' : /not confirmed/i.test(m) ? 'Open the link we emailed you first, then sign in.' : /already registered/i.test(m) ? 'There is already an account with that email. Sign in instead.' : /not authorized/i.test(m) ? 'This site cannot send email to that address yet, so the account or reset link was not sent.' : /rate limit/i.test(m) ? 'Too many emails were sent just now. Wait an hour, then try again.' : /fetch/i.test(m) ? 'Could not reach the account server. Check your connection.' : m
 const must = <T extends { error: any }>(r: T): T => { if (r.error) throw new Error(nice(r.error.message ?? 'Something went wrong.')); return r }
 const here = () => location.href.split('#')[0]
 export const auth = {
