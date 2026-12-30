@@ -74,6 +74,11 @@ const flows = {
     await p.evaluate(() => { location.hash = 'jobs' }); await p.click('text=Add a job'); await p.locator('.jd input').first().fill('=Acme, "Labs"'); await p.selectOption('.jr select', 'Applied'); const c = await get(p, () => p.click('text=Download as CSV')); ok(fs.readFileSync(c, 'utf8').includes(`"'=Acme, ""Labs"""`), 'tracker exports safe CSV')
     await p.evaluate(() => { location.hash = '' }); await p.click('[aria-label^="More for"]'); await p.click('.pop >> text=Delete'); await p.waitForSelector('text=Start my resume'); await p.click('.toast >> text=Undo'); await p.waitForSelector('.mine'); ok(true, 'a deleted resume can be brought back')
   },
+  async 'weak connection'() {
+    const c = await b.newContext(), p = await c.newPage(); const tries = {}; p.setDefaultTimeout(12000)
+    await p.route('**/fonts/*', r => (tries[r.request().url()] = (tries[r.request().url()] ?? 0) + 1) > 2 ? r.continue() : r.abort()); await p.goto(URL0); await p.click('text=Try it with an example'); await p.waitForSelector('.sheet >> text=Asha Verma'); ok(Object.values(tries).some(n => n > 2), 'the page still appears when font downloads fail at first')
+    await p.unroute('**/fonts/*'); await p.route('**/fonts/*', r => r.abort()); await p.reload(); await p.waitForSelector('text=/did not load/'); ok(true, 'and says so when they never arrive')
+  },
   async 'phone and dark mode'() {
     const p = await fresh({ width: 360, height: 740 }); const wide = () => p.evaluate(() => document.documentElement.scrollWidth); ok(await wide() <= 360, 'home fits a small phone')
     await p.click('text=Try it with an example'); for (const t of ['write', 'layout', 'check', 'match', 'letter']) { await p.click('#t-' + t); ok(await p.evaluate(() => { const x = document.getElementById('panel'); return x.scrollWidth <= x.clientWidth && document.documentElement.scrollWidth <= 360 }), `${t} fits a small phone`) }

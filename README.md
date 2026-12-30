@@ -12,7 +12,7 @@ A free resume builder based on Jake's resume, with 121 layouts, 82 of them Jake 
 npm install
 npm run dev
 ```
-`npm run build` writes the static site to `dist/`. Pushing to `main` publishes it with GitHub Pages (Settings > Pages > Source: GitHub Actions).
+`npm run build` writes the static site to `dist/`. Vercel publishes every push to `main` at https://onepager-resume.vercel.app. GitHub Pages also works: run the "Publish site" workflow by hand.
 
 ## Turn on login
 Without this step everything works, but resumes stay in one browser.

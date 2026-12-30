@@ -8,8 +8,7 @@ function face(id: string, s: FontStyle): Promise<void> {
   const key = `${id}-${s}`
   let p = faces.get(key)
   if (!p) {
-    const f = new FontFace(s === 'sc' ? id + '-sc' : id, `url("${url(id, s)}")`, { weight: s === 'b' || s === 'bi' ? '700' : '400', style: s === 'i' || s === 'bi' ? 'italic' : 'normal' })
-    p = f.load().then(() => { document.fonts.add(f) }, e => { faces.delete(key); throw e })
+    p = fontBytes(id, s).then(b => new FontFace(s === 'sc' ? id + '-sc' : id, b, { weight: s === 'b' || s === 'bi' ? '700' : '400', style: s === 'i' || s === 'bi' ? 'italic' : 'normal' }).load()).then(f => { document.fonts.add(f) }, e => { faces.delete(key); throw e })
     faces.set(key, p)
   }
   return p
@@ -21,12 +20,20 @@ export async function loadFonts(d: Pick<Design, 'font'>): Promise<void> {
   await Promise.all(want)
 }
 
+const pause = (ms: number) => new Promise(r => setTimeout(r, ms))
+/** Tries three times, because one lost request on a weak connection should not leave the page blank. */
+async function fetchFont(key: string, u: string): Promise<ArrayBuffer> {
+  for (let n = 0; ; n++) {
+    try { const r = await fetch(u); if (!r.ok) throw new Error(`HTTP ${r.status}`); return await r.arrayBuffer() }
+    catch { if (n === 2) throw new Error(`The font ${key} did not load. Check your connection and try again.`); await pause(500 * 3 ** n) }
+  }
+}
 const bytes = new Map<string, Promise<ArrayBuffer>>()
 export function fontBytes(id: string, s: FontStyle): Promise<ArrayBuffer> {
   const key = `${id}-${s}`
   let p = bytes.get(key)
   if (!p) {
-    p = fetch(url(id, s)).then(r => { if (!r.ok) throw new Error(`Font ${key} did not load (${r.status})`); return r.arrayBuffer() })
+    p = fetchFont(key, url(id, s))
     p.catch(() => bytes.delete(key))
     bytes.set(key, p)
   }
